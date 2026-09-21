@@ -10,18 +10,12 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = sessionStorage.getItem("access_token"); // Retrieve token
-
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
-    `${API_URL}/get_hrplatform_data`;
-
+    // Login state is determined solely by the auth session cookie
+    // (httpOnly, Secure, SameSite=Lax - set by the backend during the
+    // OAuth callback). withCredentials sends it automatically since the
+    // API is same-origin.
     axios
       .get(`${API_URL}/get_hrplatform_data`, {
-        headers: { Authorization: `Bearer ${token}` },
         withCredentials: true,
       })
       .then((response) => {
