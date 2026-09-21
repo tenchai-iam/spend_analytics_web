@@ -14,7 +14,6 @@
     "deck.gl": "^8.9.35",
     "env-cmd": "10.1.0",
     "file-saver": "2.0.5",
-    "latest": "^0.2.0",
     "maplibre-gl": "4.7.1",
     "nebula.gl-react": "0.10.5",
     "react": "^19.2.1",
