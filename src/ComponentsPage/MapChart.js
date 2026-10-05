@@ -46,11 +46,13 @@ const INITIAL_VIEW_STATE = {
   longitude: 100.9925,
   latitude: 9.1,
   zoom: 5.0,
-  minZoom: 5.0,
-  maxZoom: 7.0,
   pitch: 75,
   bearing: -5,
 };
+
+// Only zoom levels 5-7 exist under public/tiles
+const MIN_ZOOM = 5;
+const MAX_ZOOM = 7;
 
 // Mapping abbreviations to full Thai location names
 const LOCATION_NAMES = {
@@ -171,10 +173,11 @@ const MapChart = ({ data, mapStyle }) => {
         <div className="map-section">
           <Map
             initialViewState={INITIAL_VIEW_STATE}
+            minZoom={MIN_ZOOM}
+            maxZoom={MAX_ZOOM}
             dragRotate={false}
-            scrollZoom={false}
             mapStyle={MAP_STYLE}
-            style={{ height: "100%", width: "100%" }}
+            style={{ position: "absolute", inset: 0 }}
           >
             <DeckGLOverlay
               layers={[thailandLayer, columnLayer]}
