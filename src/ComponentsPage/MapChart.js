@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Map, useControl } from "react-map-gl/maplibre";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import { ColumnLayer, GeoJsonLayer } from "@deck.gl/layers";
@@ -9,6 +9,26 @@ function DeckGLOverlay(props) {
   overlay.setProps(props);
   return null;
 }
+
+const MAP_STYLE = {
+  version: 8,
+  sources: {
+    localTiles: {
+      type: "raster",
+      tiles: ["/tiles/{z}/{x}/{y}.png"],
+      tileSize: 256,
+    },
+  },
+  layers: [
+    {
+      id: "local-raster-layer",
+      type: "raster",
+      source: "localTiles",
+      minzoom: 0,
+      maxzoom: 22,
+    },
+  ],
+};
 
 const THAILAND_GEOJSON_URL = "/json/Thailand_S.json";
 
@@ -115,30 +135,34 @@ const getOffsetPosition = (position, type) => {
 const MapChart = ({ data, mapStyle }) => {
   const groupedData = groupDataByLocation(data);
 
-  const columnLayer = new ColumnLayer({
-    id: "3d-bar-chart",
-    data,
-    diskResolution: 2,
-    radius: 10000,
-    getPosition: (d) => getOffsetPosition(d.position, d.type),
-    getFillColor: (d) =>
-      d.type === "TOTAL_PO_MAT"
-        ? [253, 176, 3] // Light Pink for PO
-        : [147, 43, 222], // Light Blue for Spend
-    getElevation: (d) =>
-      d.value *
-      (d.type === "TOTAL_SPEND_MAT"
-        ? ELEVATION_SCALE_SPEND
-        : ELEVATION_SCALE_PO),
-    pickable: true,
-    extruded: true,
-    material: {
-      ambient: 0.64,
-      diffuse: 0.6,
-      shininess: 32,
-      specularColor: [51, 51, 51],
-    },
-  });
+  const columnLayer = useMemo(
+    () =>
+      new ColumnLayer({
+        id: "3d-bar-chart",
+        data,
+        diskResolution: 2,
+        radius: 10000,
+        getPosition: (d) => getOffsetPosition(d.position, d.type),
+        getFillColor: (d) =>
+          d.type === "TOTAL_PO_MAT"
+            ? [253, 176, 3] // Light Pink for PO
+            : [147, 43, 222], // Light Blue for Spend
+        getElevation: (d) =>
+          d.value *
+          (d.type === "TOTAL_SPEND_MAT"
+            ? ELEVATION_SCALE_SPEND
+            : ELEVATION_SCALE_PO),
+        pickable: true,
+        extruded: true,
+        material: {
+          ambient: 0.64,
+          diffuse: 0.6,
+          shininess: 32,
+          specularColor: [51, 51, 51],
+        },
+      }),
+    [data]
+  );
 
   return (
     <div className="map-container">
@@ -149,25 +173,7 @@ const MapChart = ({ data, mapStyle }) => {
             initialViewState={INITIAL_VIEW_STATE}
             dragRotate={false}
             scrollZoom={false}
-            mapStyle={{
-              version: 8,
-              sources: {
-                localTiles: {
-                  type: "raster",
-                  tiles: ["/tiles/{z}/{x}/{y}.png"],
-                  tileSize: 256,
-                },
-              },
-              layers: [
-                {
-                  id: "local-raster-layer",
-                  type: "raster",
-                  source: "localTiles",
-                  minzoom: 0,
-                  maxzoom: 22,
-                },
-              ],
-            }}
+            mapStyle={MAP_STYLE}
             style={{ height: "100%", width: "100%" }}
           >
             <DeckGLOverlay
