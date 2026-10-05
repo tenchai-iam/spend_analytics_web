@@ -1,11 +1,40 @@
-import React, { useState } from "react";
-import { Map } from "react-map-gl/maplibre";
-import DeckGL from "@deck.gl/react";
-import { ColumnLayer, ScatterplotLayer } from "@deck.gl/layers";
+import React, { useMemo, useState } from "react";
+import { Map, useControl } from "react-map-gl/maplibre";
+import { MapboxOverlay } from "@deck.gl/mapbox";
+import { ColumnLayer, GeoJsonLayer } from "@deck.gl/layers";
 import "../ComponentsStyles/MapChart.css"; // Ensure CSS is imported
-import { GeoJsonLayer } from "@deck.gl/layers";
-import { PolygonLayer } from "@deck.gl/layers";
-import { GridLayer } from "@deck.gl/aggregation-layers";
+
+function DeckGLOverlay(props) {
+  const overlay = useControl(() => new MapboxOverlay(props));
+  overlay.setProps(props);
+  return null;
+}
+
+// Only zoom levels 5-7 exist under public/tiles
+const MIN_ZOOM = 5;
+const MAX_ZOOM = 7;
+
+const MAP_STYLE = {
+  version: 8,
+  sources: {
+    localTiles: {
+      type: "raster",
+      tiles: ["/tiles/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      minzoom: MIN_ZOOM,
+      maxzoom: MAX_ZOOM,
+    },
+  },
+  layers: [
+    {
+      id: "local-raster-layer",
+      type: "raster",
+      source: "localTiles",
+      minzoom: 0,
+      maxzoom: 22,
+    },
+  ],
+};
 
 const THAILAND_GEOJSON_URL = "/json/Thailand_S.json";
 
@@ -23,8 +52,6 @@ const INITIAL_VIEW_STATE = {
   longitude: 100.9925,
   latitude: 9.1,
   zoom: 5.0,
-  minZoom: 5.0,
-  maxZoom: 7.0,
   pitch: 75,
   bearing: -5,
 };
@@ -112,68 +139,53 @@ const getOffsetPosition = (position, type) => {
 const MapChart = ({ data, mapStyle }) => {
   const groupedData = groupDataByLocation(data);
 
-  const columnLayer = new ColumnLayer({
-    id: "3d-bar-chart",
-    data,
-    diskResolution: 2,
-    radius: 10000,
-    getPosition: (d) => getOffsetPosition(d.position, d.type),
-    getFillColor: (d) =>
-      d.type === "TOTAL_PO_MAT"
-        ? [253, 176, 3] // Light Pink for PO
-        : [147, 43, 222], // Light Blue for Spend
-    getElevation: (d) =>
-      d.value *
-      (d.type === "TOTAL_SPEND_MAT"
-        ? ELEVATION_SCALE_SPEND
-        : ELEVATION_SCALE_PO),
-    pickable: true,
-    extruded: true,
-    material: {
-      ambient: 0.64,
-      diffuse: 0.6,
-      shininess: 32,
-      specularColor: [51, 51, 51],
-    },
-  });
+  const columnLayer = useMemo(
+    () =>
+      new ColumnLayer({
+        id: "3d-bar-chart",
+        data,
+        diskResolution: 2,
+        radius: 10000,
+        getPosition: (d) => getOffsetPosition(d.position, d.type),
+        getFillColor: (d) =>
+          d.type === "TOTAL_PO_MAT"
+            ? [253, 176, 3] // Light Pink for PO
+            : [147, 43, 222], // Light Blue for Spend
+        getElevation: (d) =>
+          d.value *
+          (d.type === "TOTAL_SPEND_MAT"
+            ? ELEVATION_SCALE_SPEND
+            : ELEVATION_SCALE_PO),
+        pickable: true,
+        extruded: true,
+        material: {
+          ambient: 0.64,
+          diffuse: 0.6,
+          shininess: 32,
+          specularColor: [51, 51, 51],
+        },
+      }),
+    [data]
+  );
 
   return (
     <div className="map-container">
       <Legend /> {/* Include Legend at the top */}
       <div className="map-and-table">
         <div className="map-section">
-          <DeckGL
-            layers={[thailandLayer, columnLayer]}
+          <Map
             initialViewState={INITIAL_VIEW_STATE}
-            controller={{ dragRotate: false }}
-            getTooltip={getTooltip}
-            style={{ height: "100%", width: "100%" }}
-            webgl2={false}
+            minZoom={MIN_ZOOM}
+            maxZoom={MAX_ZOOM}
+            dragRotate={false}
+            mapStyle={MAP_STYLE}
+            style={{ position: "absolute", inset: 0 }}
           >
-            <Map
-              reuseMaps
-              mapStyle={{
-                version: 8,
-                sources: {
-                  localTiles: {
-                    type: "raster",
-                    tiles: ["/tiles/{z}/{x}/{y}.png"],
-                    tileSize: 256,
-                  },
-                },
-                layers: [
-                  {
-                    id: "local-raster-layer",
-                    type: "raster",
-                    source: "localTiles",
-                    minzoom: 0,
-                    maxzoom: 22,
-                  },
-                ],
-              }}
-              style={{ height: "100%", width: "100%" }}
+            <DeckGLOverlay
+              layers={[thailandLayer, columnLayer]}
+              getTooltip={getTooltip}
             />
-          </DeckGL>
+          </Map>
         </div>
         <div className="table-section">
           <DataTable data={data} />
