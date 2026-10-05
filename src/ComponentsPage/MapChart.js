@@ -146,7 +146,6 @@ const MapChart = ({ data, mapStyle }) => {
       <div className="map-and-table">
         <div className="map-section">
           <Map
-            reuseMaps
             initialViewState={INITIAL_VIEW_STATE}
             dragRotate={false}
             mapStyle={{
