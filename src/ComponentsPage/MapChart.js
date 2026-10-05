@@ -10,6 +10,10 @@ function DeckGLOverlay(props) {
   return null;
 }
 
+// Only zoom levels 5-7 exist under public/tiles
+const MIN_ZOOM = 5;
+const MAX_ZOOM = 7;
+
 const MAP_STYLE = {
   version: 8,
   sources: {
@@ -17,6 +21,8 @@ const MAP_STYLE = {
       type: "raster",
       tiles: ["/tiles/{z}/{x}/{y}.png"],
       tileSize: 256,
+      minzoom: MIN_ZOOM,
+      maxzoom: MAX_ZOOM,
     },
   },
   layers: [
@@ -49,10 +55,6 @@ const INITIAL_VIEW_STATE = {
   pitch: 75,
   bearing: -5,
 };
-
-// Only zoom levels 5-7 exist under public/tiles
-const MIN_ZOOM = 5;
-const MAX_ZOOM = 7;
 
 // Mapping abbreviations to full Thai location names
 const LOCATION_NAMES = {
