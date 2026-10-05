@@ -1,11 +1,14 @@
 import React, { useState } from "react";
-import { Map } from "react-map-gl/maplibre";
-import DeckGL from "@deck.gl/react";
-import { ColumnLayer, ScatterplotLayer } from "@deck.gl/layers";
+import { Map, useControl } from "react-map-gl/maplibre";
+import { MapboxOverlay } from "@deck.gl/mapbox";
+import { ColumnLayer, GeoJsonLayer } from "@deck.gl/layers";
 import "../ComponentsStyles/MapChart.css"; // Ensure CSS is imported
-import { GeoJsonLayer } from "@deck.gl/layers";
-import { PolygonLayer } from "@deck.gl/layers";
-import { GridLayer } from "@deck.gl/aggregation-layers";
+
+function DeckGLOverlay(props) {
+  const overlay = useControl(() => new MapboxOverlay(props));
+  overlay.setProps(props);
+  return null;
+}
 
 const THAILAND_GEOJSON_URL = "/json/Thailand_S.json";
 
@@ -142,38 +145,36 @@ const MapChart = ({ data, mapStyle }) => {
       <Legend /> {/* Include Legend at the top */}
       <div className="map-and-table">
         <div className="map-section">
-          <DeckGL
-            layers={[thailandLayer, columnLayer]}
+          <Map
+            reuseMaps
             initialViewState={INITIAL_VIEW_STATE}
-            controller={{ dragRotate: false }}
-            getTooltip={getTooltip}
-            style={{ height: "100%", width: "100%" }}
-            webgl2={false}
-          >
-            <Map
-              reuseMaps
-              mapStyle={{
-                version: 8,
-                sources: {
-                  localTiles: {
-                    type: "raster",
-                    tiles: ["/tiles/{z}/{x}/{y}.png"],
-                    tileSize: 256,
-                  },
+            dragRotate={false}
+            mapStyle={{
+              version: 8,
+              sources: {
+                localTiles: {
+                  type: "raster",
+                  tiles: ["/tiles/{z}/{x}/{y}.png"],
+                  tileSize: 256,
                 },
-                layers: [
-                  {
-                    id: "local-raster-layer",
-                    type: "raster",
-                    source: "localTiles",
-                    minzoom: 0,
-                    maxzoom: 22,
-                  },
-                ],
-              }}
-              style={{ height: "100%", width: "100%" }}
+              },
+              layers: [
+                {
+                  id: "local-raster-layer",
+                  type: "raster",
+                  source: "localTiles",
+                  minzoom: 0,
+                  maxzoom: 22,
+                },
+              ],
+            }}
+            style={{ height: "100%", width: "100%" }}
+          >
+            <DeckGLOverlay
+              layers={[thailandLayer, columnLayer]}
+              getTooltip={getTooltip}
             />
-          </DeckGL>
+          </Map>
         </div>
         <div className="table-section">
           <DataTable data={data} />
