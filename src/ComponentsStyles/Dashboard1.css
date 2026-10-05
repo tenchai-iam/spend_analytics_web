@@ -188,7 +188,7 @@
 .map-wrapper {
   border-radius: 12px; /* Rounded corners */
   width: 100%; /* Ensure full width */
-  height: 100%; /* Set a defined height */
+  height: 600px; /* Fixed height so the map fully fits the viewport instead of growing unbounded */
   margin: 0 auto; /* Center the map within its container */
   border: 1px solid #ccc; /* Optional: Add a border for clarity */
   justify-items: center; /* Center align the text items */
