@@ -148,6 +148,7 @@ const MapChart = ({ data, mapStyle }) => {
           <Map
             initialViewState={INITIAL_VIEW_STATE}
             dragRotate={false}
+            scrollZoom={false}
             mapStyle={{
               version: 8,
               sources: {
