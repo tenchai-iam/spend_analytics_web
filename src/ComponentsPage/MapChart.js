@@ -175,6 +175,32 @@ const MapChart = ({ data, mapStyle }) => {
             scrollZoom={false}
             mapStyle={MAP_STYLE}
             style={{ height: "100%", width: "100%" }}
+            onLoad={(evt) => {
+              const m = evt.target;
+              console.log(
+                "[MAPDEBUG] onLoad",
+                JSON.stringify({
+                  center: m.getCenter(),
+                  zoom: m.getZoom(),
+                  pitch: m.getPitch(),
+                  bearing: m.getBearing(),
+                })
+              );
+            }}
+            onMove={(evt) => {
+              const m = evt.target;
+              console.log(
+                "[MAPDEBUG] onMove",
+                JSON.stringify({
+                  center: m.getCenter(),
+                  zoom: m.getZoom(),
+                  pitch: m.getPitch(),
+                  bearing: m.getBearing(),
+                })
+              );
+            }}
+            onStyleData={() => console.log("[MAPDEBUG] onStyleData")}
+            onResize={() => console.log("[MAPDEBUG] onResize")}
           >
             <DeckGLOverlay
               layers={[thailandLayer, columnLayer]}
